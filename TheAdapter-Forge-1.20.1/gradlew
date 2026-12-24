@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+GRADLE_VERSION=8.1.1
+GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+GRADLE_HOME="$GRADLE_USER_HOME/bootstrap/gradle-$GRADLE_VERSION"
+ZIP="$GRADLE_USER_HOME/bootstrap/gradle-$GRADLE_VERSION-bin.zip"
+
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
+  echo "ERROR: JAVA_HOME must point to a working Java 17 installation."
+  exit 1
+fi
+
+if [ ! -x "$GRADLE_HOME/bin/gradle" ]; then
+  mkdir -p "$GRADLE_USER_HOME/bootstrap"
+  echo "Downloading Gradle $GRADLE_VERSION..."
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -o "$ZIP"
+  elif command -v wget >/dev/null 2>&1; then
+    wget "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -O "$ZIP"
+  else
+    echo "ERROR: curl or wget is required to download Gradle."
+    exit 1
+  fi
+  unzip -oq "$ZIP" -d "$GRADLE_USER_HOME/bootstrap"
+fi
+exec "$GRADLE_HOME/bin/gradle" "$@"
